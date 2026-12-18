@@ -31,6 +31,7 @@ export interface InstallationStep {
   desc: string;
   tag: string;
   precision: string;
+  image: string;
 }
 
 export interface ProjectItem {
@@ -79,11 +80,18 @@ export const COMPANY_INFO = {
   beforeAsbestosImage: '/images/project-before-asbestos.jpg',
   phone: '+91 98886 86555',
   phoneRaw: '919888686555',
+  email: 'godavariroofingindustries@gmail.com',
   address: '270-1, NH16, Opposite HP Petrol Pump, Ravulapalem, East Godavari District, Andhra Pradesh 533238',
   shortAddress: '270-1, NH16, Ravulapalem, AP',
   hours: 'Monday - Saturday: 8:30 AM - 7:30 PM | Sunday: Closed',
+  coordinates: {
+    lat: 16.7387402,
+    lng: 81.8340553,
+  },
   mapEmbed:
-    'https://maps.google.com/maps?q=GODAVARI%20ROOFING%20INDUSTRIES%20270-1%2C%20NH16%2C%20opposite%20HP%20PETROL%20PUMP%2C%20Ravulapalem%2C%20Andhra%20Pradesh%20533238&t=m&z=14&output=embed&iwloc=near',
+    'https://www.google.com/maps/embed?origin=mfe&pb=!1m4!2m1!1sGodavari+Roofing+Industries,+Ravulapalem,+Andhra+Pradesh+533238!5e0!6i15',
+  mapDirectionsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Godavari+Roofing+Industries+Ravulapalem&query_place_id=ChIJo-ANcLDBNzoR8h7aUOERfTA',
   whatsappBase: 'https://wa.me/919888686555',
 };
 
@@ -98,27 +106,25 @@ export const ABOUT_TABS = {
   story: {
     label: 'Our Story',
     content:
-      'Godavari Roofing Industries is a leading provider of high-quality roofing solutions, committed to excellence, structural safety, and customer satisfaction across Andhra Pradesh and South India. Built on over 14 years of structural engineering expertise, we partner with industry leaders like JSW Steel to deliver weather-defying roofing systems designed for homes, commercial complexes, and industrial warehouses.',
+      '14+ years delivering JSW Steel roofing systems, tile profiles, and PEB structures built for South Indian weather.',
   },
   mission: {
     label: 'Mission',
     content:
-      'To provide a seamless and professional roofing and structural steel experience that places customer satisfaction, weatherproofing performance, and long-term durability at the center of every project.',
+      'Customer-first roofing with dependable weatherproofing, structural safety, and long-term value.',
   },
   vision: {
     label: 'Vision',
     content:
-      'To elevate the architectural standard of residential, commercial, and industrial roofing through innovative materials, precision craftsmanship, and sustainable practices.',
+      'Raising architectural standards across residential, commercial, and industrial roofing.',
   },
 };
 
 export const ABOUT_CREDENTIALS = [
-  'Authorised Partner for JSW Indradhanush+ Color Coated Sheets',
-  'ISO 9001:2015 Quality & Safety Management Certified',
-  'Custom Cold-Rolled C & Z Galvanized Steel Purlin Fabrication',
-  '2,500+ Completed Projects Across Residential & PEB Structures',
-  '15+ Years Product Weathering & Anti-Corrosion Guarantee',
-  'Expert In-House Structural Framing & Certified Welding Crew',
+  'Authorised JSW Indradhanush+ Partner',
+  'ISO 9001:2015 Quality Certified',
+  'Custom C & Z Purlin Fabrication',
+  '15+ Yr Anti-Corrosion Guarantee',
 ];
 
 export const SERVICES: ServiceItem[] = [
@@ -127,44 +133,36 @@ export const SERVICES: ServiceItem[] = [
     name: 'Residential Roofing Solutions',
     badge: '01 • HOMES & VILLAS',
     metric: '3–5 Day Turnaround',
-    short:
-      'Complete home roofing installations, villa shed additions, and architectural tile profile roofing tailored for longevity and curb appeal.',
-    details:
-      'We transform residential spaces with durable, insulated, and aesthetically pleasing roofing systems engineered to withstand intense tropical heat and heavy coastal monsoon rain.',
-    highlights: ['Mangalore Tile Profiles', 'Thermal Comfort Insulation', 'Zero-Leak Crest Fastening'],
+    short: 'Villa roofs, tile profiles & home sheds built for heat and coastal rain.',
+    details: 'Insulated, leak-proof residential roofing installed cleanly in 3–5 days.',
+    highlights: ['Mangalore Tile Look', 'Thermal Comfort', 'Zero-Leak Fastening'],
   },
   {
     id: 'commercial-industrial',
     name: 'Commercial & PEB Shed Solutions',
     badge: '02 • INDUSTRIAL & PEB',
     metric: '180 km/h Wind Rated',
-    short:
-      'Turnkey Pre-Engineered Building (PEB) roofs, factory sheds, agricultural godowns, and warehouse structural steel framing.',
-    details:
-      'Custom engineered industrial roofing projects delivered on tight schedules with zero compromise on wind-load safety and structural integrity.',
-    highlights: ['Heavy C & Z Steel Trusses', 'Wide-Span Godown Roofs', 'Turnkey On-Time Delivery'],
+    short: 'Turnkey PEB factory sheds, godowns, and heavy structural steel framing.',
+    details: 'Custom wide-span trusses engineered for coastal wind loads and fast delivery.',
+    highlights: ['C & Z Steel Trusses', 'Wide-Span Godowns', 'On-Time Handover'],
   },
   {
     id: 'renovation-restoration',
     name: 'Roof Renovation & Waterproof Coating',
     badge: '03 • RETROFIT & COATING',
     metric: '3x Anti-Rust Life',
-    short:
-      'Replacing old asbestos/corrosion sheets, applying elastomeric waterproof coatings, and retrofitting existing roof structures.',
-    details:
-      'Breathe new life into aging roofs with non-disruptive sheet replacement, leak proofing, and heat-reflective roof coatings.',
-    highlights: ['Safe Asbestos Replacement', 'Elastomeric Leak Barrier', 'Heat-Reflective PPGL'],
+    short: 'Safe asbestos replacement, leak proofing, and heat-reflective roof coatings.',
+    details: 'Upgrade aging roofs without disruption using reflective PPGL sheets.',
+    highlights: ['Asbestos Retrofit', 'Waterproof Seal', 'Heat-Reflective'],
   },
   {
     id: 'daylight-ventilation',
     name: 'Skylight & Ventilation Systems',
     badge: '04 • DAYLIGHT & AIRFLOW',
     metric: 'Up to 30% Energy Saved',
-    short:
-      'Integration of polycarbonate skylight strips and wind-driven turbo ventilators for natural lighting and temperature control.',
-    details:
-      'Reduce energy bills by up to 30% by combining high-transmission daylighting sheets with self-driven roof exhaust fans.',
-    highlights: ['85% Natural Daylighting', 'Zero-Electricity Exhaust', '99% UV Block Shields'],
+    short: 'UV polycarbonate skylights and zero-power turbo ventilators.',
+    details: 'Cut daytime lighting and cooling costs by up to 30%.',
+    highlights: ['85% Natural Light', 'Zero-Power Exhaust', '99% UV Shield'],
   },
 ];
 
@@ -173,8 +171,7 @@ export const PRODUCTS: ProductItem[] = [
     id: 'color-coated-sheets',
     name: 'JSW Indradhanush+ Color Coated Sheets',
     category: 'Color Coated',
-    description:
-      'Advanced multi-layer protected color coated steel sheets offering superior corrosion resistance, high solar reflectance, and vibrant long-lasting aesthetic appeal.',
+    description: 'Multi-layer UV-protected JSW steel sheets with high corrosion resistance.',
     thickness: '0.35mm - 0.80mm',
     colors: [
       { name: 'Tile Red', hex: '#B9382C' },
@@ -196,8 +193,7 @@ export const PRODUCTS: ProductItem[] = [
     id: 'tile-profile-sheets',
     name: 'Mangalore Tile Profile Roofing Sheets',
     category: 'Tile Profile',
-    description:
-      'Combines the traditional elegance of clay roof tiles with the high structural strength and lightweight advantage of modern prepainted metal sheets.',
+    description: 'Traditional clay tile look with lightweight, high-strength coated steel.',
     thickness: '0.45mm - 0.60mm',
     colors: [
       { name: 'Terracotta Red', hex: '#C0482A' },
@@ -217,8 +213,7 @@ export const PRODUCTS: ProductItem[] = [
     id: 'cz-purlins',
     name: 'C & Z Galvanized Purlins',
     category: 'Structural Steel',
-    description:
-      'High-tensile cold-formed steel C and Z purlins designed for optimal roof structural framing, providing maximum support with reduced overall steel weight.',
+    description: 'High-tensile cold-formed steel purlins for strong, lightweight roof framing.',
     thickness: '1.5mm - 3.0mm',
     colors: [{ name: 'Galvanized Silver', hex: '#94A3B8' }],
     image: '/images/product-cz-purlins.jpg',
@@ -234,8 +229,7 @@ export const PRODUCTS: ProductItem[] = [
     id: 'polycarbonate-sheets',
     name: 'Multiwall Polycarbonate Skylight Sheets',
     category: 'Polycarbonate',
-    description:
-      'Ultra-durable, UV-stabilized clear and tinted polycarbonate sheets designed for natural daylighting in industrial sheds, verandas, and skylights.',
+    description: 'UV-stabilized clear and tinted skylight sheets for natural daylighting.',
     thickness: '2.0mm - 10.0mm',
     colors: [
       { name: 'Ocean Blue', hex: '#0284C7' },
@@ -256,8 +250,7 @@ export const PRODUCTS: ProductItem[] = [
     id: 'turbo-ventilators',
     name: 'Stainless Steel Wind-Driven Turbo Ventilators',
     category: 'Ventilation',
-    description:
-      'Eco-friendly, zero-electricity rooftop exhaust ventilators that continuously draw out hot air, fumes, and humidity from warehouses and factories.',
+    description: 'Zero-electricity stainless steel rooftop fans for continuous airflow.',
     thickness: 'Grade 304 Stainless Steel',
     colors: [{ name: 'Metallic Silver', hex: '#CBD5E1' }],
     image: '/images/product-turbo-vent.jpg',
@@ -273,8 +266,7 @@ export const PRODUCTS: ProductItem[] = [
     id: 'ppgl-gl-coils',
     name: 'PPGL & Galvalume Coils',
     category: 'Raw Steel Coils',
-    description:
-      'Premium grade Pre-Painted Galvalume (PPGL) and Bare Galvalume steel coils manufactured by JSW Steel for roll-forming and industrial cladding.',
+    description: 'JSW PPGL and bare Galvalume coils with 55% Al-Zn protection.',
     thickness: '0.30mm - 1.20mm',
     colors: [
       { name: 'Aluzinc Silver', hex: '#9CA3AF' },
@@ -294,52 +286,59 @@ export const PRODUCTS: ProductItem[] = [
 export const INSTALLATION_STEPS: InstallationStep[] = [
   {
     step: 1,
-    title: 'Site Inspection & Digital Measurement',
-    desc: 'Laser measurement of span, slope gradient, wall anchor points, and structural load analysis.',
+    title: 'Site Inspection & Laser Survey',
+    desc: 'Laser measurement of roof span, slope, and anchor points.',
     tag: 'PHASE 01 • LASER SURVEY',
     precision: '±1mm Laser Accuracy',
+    image: '/images/install-step-1.jpg',
   },
   {
     step: 2,
     title: 'Design & Material Selection',
-    desc: 'Custom selection of JSW sheet profiles, gauge thickness, color finish, and purlin spacing.',
+    desc: 'Choosing JSW profile, gauge thickness, color, and purlin spacing.',
     tag: 'PHASE 02 • CAD BLUEPRINT',
     precision: 'JSW Indradhanush+ Spec',
+    image: '/images/install-step-2.jpg',
   },
   {
     step: 3,
     title: 'Framework & Purlin Structure',
-    desc: 'Erection of high-strength C/Z galvanized purlins and heavy-duty steel rafters with precision welding.',
+    desc: 'Installing C/Z galvanized purlins and welded steel rafters.',
     tag: 'PHASE 03 • STEEL SKELETON',
     precision: 'High-Tensile 550 MPa',
+    image: '/images/install-step-3.jpg',
   },
   {
     step: 4,
     title: 'Underlayment & Waterproof Layer',
-    desc: 'Laying anti-condensation thermal insulation felt and leak-barrier membrane.',
+    desc: 'Laying thermal insulation felt and moisture barrier membrane.',
     tag: 'PHASE 04 • THERMAL BARRIER',
     precision: '100% Moisture Shield',
+    image: '/images/install-step-4.jpg',
   },
   {
     step: 5,
     title: 'Sheet Installation & Interlock',
-    desc: 'Precision sliding and lap-interlocking of color coated sheets with crest sealing.',
+    desc: 'Precision sheet alignment with anti-capillary lap interlocking.',
     tag: 'PHASE 05 • SHEET CLADDING',
     precision: 'Anti-Capillary Lock',
+    image: '/images/install-step-5.jpg',
   },
   {
     step: 6,
-    title: 'Fasteners, Flashing & Ridge Capping',
-    desc: 'Securing with EPDM washer self-drilling screws, installing custom ridge caps and gutter downspouts.',
+    title: 'Fasteners & Ridge Capping',
+    desc: 'EPDM crest screws, ridge caps, and rain gutters.',
     tag: 'PHASE 06 • STORM LOCK',
     precision: 'EPDM Leakproof Seal',
+    image: '/images/install-step-6.jpg',
   },
   {
     step: 7,
-    title: 'Final Quality Check & Handover',
-    desc: 'Water spray leak testing, alignment inspection, cleanup, and issuance of warranty certificate.',
+    title: 'Quality Check & Handover',
+    desc: 'Water spray leak check and 15-year warranty handover.',
     tag: 'PHASE 07 • ISO HANDOVER',
     precision: '15+ Yr Warranty Issued',
+    image: '/images/install-step-7.jpg',
   },
 ];
 
@@ -351,12 +350,12 @@ export const VIDEOS: VideoItem[] = [
     tag: 'LIVE SITE FOOTAGE',
     camCode: 'CAM 01 • ROLL-FORMING LINE',
     frames: [
-      { image: '/images/factory-facility.jpg', caption: 'CNC Roll-Forming of JSW Indradhanush+ Coils' },
-      { image: '/images/product-ppgl-coils.jpg', caption: '55% Al-Zn Galvalume Master Coil Inspection' },
-      { image: '/images/product-color-sheets.jpg', caption: 'Multi-Layer UV Color Coated Profile Precision' },
+      { image: '/images/factory-facility.jpg', caption: 'CNC Roll-Forming of JSW Coils' },
+      { image: '/images/product-ppgl-coils.jpg', caption: '55% Al-Zn Galvalume Master Coils' },
+      { image: '/images/product-color-sheets.jpg', caption: 'UV Color Coated Sheet Profiles' },
     ],
     youtubeQueryUrl: 'https://www.youtube.com/results?search_query=JSW+Indradhanush+roofing+sheet+installation',
-    description: 'Precision roll-formed sheet placement and structural truss alignment by our certified crew.',
+    description: 'Precision roll-forming and JSW sheet installation by our crew.',
   },
   {
     id: 'vid-2',
@@ -365,12 +364,12 @@ export const VIDEOS: VideoItem[] = [
     tag: 'CREW IN ACTION',
     camCode: 'CAM 02 • ARCHITECTURAL ROOFING',
     frames: [
-      { image: '/images/hero-roof.jpg', caption: 'Villa Mangalore Tile & Color-Coated Roof Finish' },
-      { image: '/images/product-tile-profile.jpg', caption: 'Crest-Locked Anti-Capillary Seam Protection' },
-      { image: '/images/project-skylight-canopy.jpg', caption: 'UV-Stabilized Skylight Integration' },
+      { image: '/images/hero-roof.jpg', caption: 'Villa Tile & Color-Coated Roof Finish' },
+      { image: '/images/product-tile-profile.jpg', caption: 'Crest-Locked Seam Protection' },
+      { image: '/images/project-skylight-canopy.jpg', caption: 'UV Skylight Integration' },
     ],
     youtubeQueryUrl: 'https://www.youtube.com/results?search_query=metal+roof+tile+profile+installation+India',
-    description: 'High-speed installation workflow achieving 3–5 day residential and rapid commercial turnarounds.',
+    description: 'Fast 3–5 day residential and commercial metal roof installation.',
   },
   {
     id: 'vid-3',
@@ -379,12 +378,12 @@ export const VIDEOS: VideoItem[] = [
     tag: 'PEB ENGINEERING',
     camCode: 'CAM 03 • PEB TRUSS RIGGING',
     frames: [
-      { image: '/images/product-cz-purlins.jpg', caption: 'Cold-Rolled C & Z Purlin Bolted Framing' },
-      { image: '/images/project-peb-warehouse.jpg', caption: '15,000 Sq Ft Industrial Warehouse Cladding' },
-      { image: '/images/product-turbo-vent.jpg', caption: 'Grade 304 Stainless Steel Turbo Ventilator Array' },
+      { image: '/images/product-cz-purlins.jpg', caption: 'Cold-Rolled C & Z Purlin Framing' },
+      { image: '/images/project-peb-warehouse.jpg', caption: '15,000 Sq Ft Warehouse Cladding' },
+      { image: '/images/product-turbo-vent.jpg', caption: 'Grade 304 Turbo Ventilator Array' },
     ],
     youtubeQueryUrl: 'https://www.youtube.com/results?search_query=PEB+warehouse+steel+truss+roof+installation',
-    description: 'Heavy-duty cold-rolled C & Z purlin framework engineered for Godavari coastal wind loads.',
+    description: 'Heavy C & Z purlin trusses built for coastal wind loads.',
   },
 ];
 
@@ -394,7 +393,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Modern Villa Tile Profile Roof',
     category: 'Residential',
     location: 'Rajahmundry',
-    description: 'Installed JSW Indradhanush+ terracotta tile profile metal sheets with custom ridge capping.',
+    description: 'Terracotta tile profile sheets with custom ridge capping.',
     specs: '2,400 Sq. Ft. • 0.50mm Tile Profile',
     image: '/images/hero-roof.jpg',
   },
@@ -403,7 +402,7 @@ export const PROJECTS: ProjectItem[] = [
     title: '15,000 Sq Ft PEB Warehouse Shed',
     category: 'Industrial',
     location: 'Ravulapalem',
-    description: 'Heavy-duty C&Z purlin framing with stainless steel wind-driven turbo ventilators.',
+    description: 'Heavy C&Z purlin warehouse with 18 turbo ventilators.',
     specs: '15,000 Sq. Ft. • 18 Turbo Vents',
     image: '/images/project-peb-warehouse.jpg',
   },
@@ -412,7 +411,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Commercial Complex Skylight Canopy',
     category: 'Commercial',
     location: 'Kakinada',
-    description: 'Polycarbonate multiwall daylighting sheets over structural steel arches.',
+    description: 'Multiwall polycarbonate skylight canopy over steel arches.',
     specs: '4,800 Sq. Ft. • 6mm UV Polycarbonate',
     image: '/images/project-skylight-canopy.jpg',
   },
@@ -421,7 +420,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Color Coated Shed Addition',
     category: 'Residential',
     location: 'Amalapuram',
-    description: 'Royal Blue color coated JSW steel sheets over steel truss porch.',
+    description: 'Royal Blue JSW coated sheets over steel truss porch.',
     specs: '1,650 Sq. Ft. • Royal Blue 0.45mm',
     image: '/images/product-color-sheets.jpg',
   },
@@ -430,7 +429,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Factory Roof Renovation',
     category: 'Industrial',
     location: 'Rajahmundry',
-    description: 'Replaced old corrugated asbestos with heat-reflective PPGL sheets.',
+    description: 'Asbestos-to-PPGL heat-reflective factory roof upgrade.',
     specs: '9,200 Sq. Ft. • Asbestos Retrofit',
     image: '/images/factory-facility.jpg',
   },
@@ -439,7 +438,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Agricultural Storage Godown',
     category: 'Industrial',
     location: 'Tanuku',
-    description: 'Full PEB structural steel erection with leakproof crest fastening.',
+    description: 'Turnkey PEB godown with leakproof crest fastening.',
     specs: '12,000 Sq. Ft. • Turnkey PEB',
     image: '/images/product-ppgl-coils.jpg',
   },
@@ -448,32 +447,32 @@ export const PROJECTS: ProjectItem[] = [
 export const ADVANTAGES = [
   {
     title: 'ISO 9001:2015 Certified',
-    desc: 'Certified manufacturing & structural framing processes ensuring strict compliance with Indian standard codes.',
+    desc: 'Strict quality and safety compliance across every build.',
     tag: 'QUALITY CODE',
   },
   {
     title: 'Official JSW Steel Partner',
-    desc: 'Direct partnership with JSW Steel Ltd guaranteeing authentic JSW Indradhanush+ color-coated sheets.',
+    desc: '100% genuine JSW Indradhanush+ color-coated sheets.',
     tag: 'AUTHENTIC SUPPLY',
   },
   {
     title: 'Trained & Certified Crew',
-    desc: 'In-house certified welders, structural riggers, and crest-fastening specialists for safe execution.',
+    desc: 'In-house welders, riggers, and crest-fastening specialists.',
     tag: 'IN-HOUSE TEAM',
   },
   {
     title: '3x Anti-Rust Durability',
-    desc: 'Galvalume 55% Al-Zn alloy coating layer providing superior corrosion resistance against heavy monsoon rains.',
+    desc: '55% Al-Zn Galvalume core built for coastal monsoons.',
     tag: 'COASTAL SHIELD',
   },
   {
     title: 'Rapid Project Handover',
-    desc: 'Streamlined fabrication & delivery ensures fast installation (most residential projects completed in 3-5 days).',
+    desc: 'Most residential roofs completed within 3–5 days.',
     tag: '3–5 DAYS',
   },
   {
     title: 'Direct Factory Pricing',
-    desc: 'Transparent pricing with no middleman markup, giving you maximum structural value for your budget.',
+    desc: 'Transparent mill-direct rates with zero middlemen.',
     tag: 'FACTORY DIRECT',
   },
 ];
@@ -483,8 +482,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     name: 'K. Venkateswara Rao',
     location: 'Rajahmundry',
     role: 'Residential House Owner',
-    comment:
-      'Godavari Roofing installed tile profile sheets for our modern villa roof. The quality of JSW sheets and the precision of their framing crew is top-notch!',
+    comment: 'Clean JSW tile profile work and super accurate framing for our villa roof.',
     rating: 5,
   },
   {
@@ -492,34 +490,29 @@ export const TESTIMONIALS: TestimonialItem[] = [
     location: 'Ravulapalem',
     role: 'Rice Mill Owner',
     comment:
-      "We covered our 15,000 sq ft industrial godown with Godavari Roofing's color-coated sheets and turbo ventilators. Heat inside dropped significantly!",
+      'Our 15,000 sq ft godown stays noticeably cooler after installing their sheets and vents.',
     rating: 5,
   },
   {
     name: 'P. Ramesh Kumar',
     location: 'Kakinada',
     role: 'Commercial Complex Builder',
-    comment:
-      'Their team completed our commercial shed ahead of deadline. Prompt service, transparent pricing, and genuine ISO certified quality.',
+    comment: 'Delivered our commercial shed ahead of schedule with transparent pricing.',
     rating: 5,
   },
 ];
 
 export const FAQS: FaqItem[] = [
   {
-    q: 'What makes JSW Indradhanush+ color coated sheets superior?',
-    a: 'JSW Indradhanush+ sheets use advanced zinc-aluminum alloy coating with UV-resistant paint technology, ensuring up to 3x longer life against rust compared to ordinary GI sheets.',
+    q: 'Why choose JSW Indradhanush+ sheets?',
+    a: 'Zinc-aluminum alloy core and UV-resistant paint give up to 3x longer rust life than ordinary GI sheets.',
   },
   {
-    q: 'Do you provide installation services along with material supply?',
-    a: 'Yes! We offer complete turnkey services including structural purlin fabrication, sheet supply, professional installation, and post-installation maintenance.',
+    q: 'Do you handle both supply and installation?',
+    a: 'Yes, we handle structural purlin framing, JSW sheet supply, installation, and maintenance.',
   },
   {
-    q: 'How long does a typical residential metal roof installation take?',
-    a: 'Most residential roofs (1,000 to 3,000 sq. ft.) are fabricated and fully installed within 3 to 5 working days depending on structural design complexity.',
-  },
-  {
-    q: 'Can polycarbonate sheets withstand extreme hail and wind?',
-    a: 'Yes, high-grade polycarbonate sheets are up to 200 times stronger than glass and engineered to withstand high wind velocity and heavy impacts.',
+    q: 'How long does a residential roof take?',
+    a: 'Most homes (1,000–3,000 sq. ft.) are completed within 3 to 5 working days.',
   },
 ];

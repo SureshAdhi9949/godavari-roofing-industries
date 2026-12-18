@@ -30,7 +30,7 @@ export function App() {
     <>
       <Preloader />
       <Navbar onOpenQuote={handleOpenQuote} />
-      <main className="min-h-screen bg-[#070B12] text-slate-100">
+      <main className="min-h-screen bg-[#FAF7F2] text-slate-900">
         <Hero
           onOpenQuote={handleOpenQuote}
           selectedHeroColor={selectedHeroColor}

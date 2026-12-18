@@ -16,20 +16,20 @@ export function Preloader() {
           key="preloader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.45, delay: 0.55 } }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#05080F] overflow-hidden"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FAF7F2] overflow-hidden"
         >
           {/* Hangar Door Top & Bottom Curtains */}
           <motion.div
             initial={{ y: 0 }}
             exit={{ y: '-100%' }}
             transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
-            className="absolute top-0 left-0 right-0 h-1/2 bg-[#070B12] border-b border-[#E87A14]/30 blueprint-grid"
+            className="absolute top-0 left-0 right-0 h-1/2 bg-[#FFFFFF] border-b border-[#E87A14]/30 blueprint-grid"
           />
           <motion.div
             initial={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
-            className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#070B12] border-t border-[#E87A14]/30 blueprint-grid"
+            className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#FAF7F2] border-t border-[#E87A14]/30 blueprint-grid"
           />
 
           {/* Center Architectural Blueprint Crest */}
@@ -68,8 +68,8 @@ export function Preloader() {
               {/* Truss Webbing */}
               <motion.path
                 d="M 94,55 L 140,78 L 186,55 M 140,32 L 140,78"
-                stroke="#38BDF8"
-                strokeOpacity="0.6"
+                stroke="#0284C7"
+                strokeOpacity="0.65"
                 strokeWidth="2"
                 strokeLinecap="round"
                 pathLength={1}
@@ -98,21 +98,21 @@ export function Preloader() {
               transition={{ duration: 0.5, delay: 0.5 }}
               className="flex flex-col items-center"
             >
-              <span className="font-mono text-[10px] tracking-[0.35em] text-[#E87A14] uppercase mb-1.5">
+              <span className="font-mono text-[10px] tracking-[0.35em] text-[#C85D09] uppercase mb-1.5">
                 PRECISION STEEL ARCHITECTURE
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-white">
-                GODAVARI <span className="text-[#E87A14]">ROOFING</span>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-slate-900">
+                GODAVARI <span className="text-[#D96B12]">ROOFING</span>
               </h2>
-              <p className="text-[11px] tracking-[0.28em] text-emerald-400 font-semibold uppercase mt-1">
+              <p className="text-[11px] tracking-[0.28em] text-emerald-700 font-semibold uppercase mt-1">
                 INDUSTRIES PVT. LTD.
               </p>
-              <div className="mt-4 w-44 h-1 rounded-full bg-slate-800/90 overflow-hidden">
+              <div className="mt-4 w-44 h-1 rounded-full bg-stone-200 overflow-hidden">
                 <motion.div
                   initial={{ width: '0%' }}
                   animate={{ width: '100%' }}
                   transition={{ duration: 1.5, ease: 'easeInOut' }}
-                  className="h-full bg-gradient-to-r from-[#E87A14] via-amber-400 to-emerald-400"
+                  className="h-full bg-gradient-to-r from-[#E87A14] via-amber-500 to-emerald-500"
                 />
               </div>
             </motion.div>

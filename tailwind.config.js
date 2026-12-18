@@ -4,6 +4,8 @@ export default {
   theme: {
     extend: {
       colors: {
+        cream: '#FAF7F2',
+        ivory: '#F4EFE6',
         obsidian: '#070B12',
         steel: '#0D1522',
         copper: {
