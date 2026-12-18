@@ -91,6 +91,8 @@ export function ProductsCatalog({ onOpenQuote }: ProductsCatalogProps) {
                     <img
                       src={product.image}
                       alt={product.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <div

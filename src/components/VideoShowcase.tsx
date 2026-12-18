@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Play, Pause, Film, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { VIDEOS } from '../data/roofingData';
 
@@ -11,6 +11,8 @@ export function VideoShowcase({ onOpenQuote }: VideoShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [frameIdx, setFrameIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef);
 
   const activeVideo = VIDEOS[activeIndex];
   const activeFrame = activeVideo.frames[frameIdx] || activeVideo.frames[0];
@@ -20,15 +22,19 @@ export function VideoShowcase({ onOpenQuote }: VideoShowcaseProps) {
   }, [activeIndex]);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isInView) return;
     const timer = setInterval(() => {
       setFrameIdx((prev) => (prev + 1) % activeVideo.frames.length);
     }, 3600);
     return () => clearInterval(timer);
-  }, [isPlaying, activeVideo.frames.length]);
+  }, [isPlaying, isInView, activeVideo.frames.length]);
 
   return (
-    <section id="intro-video" className="relative py-14 sm:py-20 bg-white overflow-hidden">
+    <section
+      ref={sectionRef}
+      id="intro-video"
+      className="relative py-14 sm:py-20 bg-white overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
@@ -53,6 +59,8 @@ export function VideoShowcase({ onOpenQuote }: VideoShowcaseProps) {
                   key={`${activeVideo.id}-${frameIdx}`}
                   src={activeFrame.image}
                   alt={activeFrame.caption}
+                  loading="lazy"
+                  decoding="async"
                   initial={{ scale: 1.02, opacity: 0.4 }}
                   animate={
                     isPlaying

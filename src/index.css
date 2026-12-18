@@ -92,3 +92,70 @@ input[type='range'].copper-slider::-webkit-slider-thumb {
 input[type='range'].copper-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
 }
+
+@keyframes heroDroneDrift {
+  0%, 100% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.055) translate3d(-0.8%, 0%, 0);
+  }
+}
+
+@keyframes rainFall {
+  0% {
+    transform: translate3d(0, -25px, 0) rotate(12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-22px, 310px, 0) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes solarSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  }
+  100% {
+    transform: translate3d(480%, 0, 0) skewX(-12deg);
+  }
+}
+
+@keyframes laserScanY {
+  0%, 100% {
+    transform: translate3d(0, 75px, 0);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(0, 175px, 0);
+    opacity: 0.65;
+  }
+}
+
+.animate-drone-drift {
+  animation: heroDroneDrift 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-rain-fall {
+  animation: rainFall 0.72s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-solar-sweep {
+  animation: solarSweep 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-laser-scan {
+  animation: laserScanY 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+

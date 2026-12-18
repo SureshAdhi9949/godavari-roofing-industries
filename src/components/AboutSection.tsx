@@ -24,6 +24,8 @@ export function AboutSection() {
               <img
                 src={COMPANY_INFO.factoryImage}
                 alt="Godavari Roofing Factory & Steel Profiles"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-[380px] sm:h-[440px] object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent" />

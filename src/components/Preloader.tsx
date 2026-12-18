@@ -5,7 +5,7 @@ export function Preloader() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 2100);
+    const timer = setTimeout(() => setVisible(false), 550);
     return () => clearTimeout(timer);
   }, []);
 
@@ -15,20 +15,20 @@ export function Preloader() {
         <motion.div
           key="preloader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, delay: 0.55 } }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FAF7F2] overflow-hidden"
+          exit={{ opacity: 0, transition: { duration: 0.28, delay: 0.22 } }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FAF7F2] overflow-hidden pointer-events-none"
         >
           {/* Hangar Door Top & Bottom Curtains */}
           <motion.div
             initial={{ y: 0 }}
             exit={{ y: '-100%' }}
-            transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+            transition={{ duration: 0.42, ease: [0.76, 0, 0.24, 1] }}
             className="absolute top-0 left-0 right-0 h-1/2 bg-[#FFFFFF] border-b border-[#E87A14]/30 blueprint-grid"
           />
           <motion.div
             initial={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+            transition={{ duration: 0.42, ease: [0.76, 0, 0.24, 1] }}
             className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#FAF7F2] border-t border-[#E87A14]/30 blueprint-grid"
           />
 
@@ -111,7 +111,7 @@ export function Preloader() {
                 <motion.div
                   initial={{ width: '0%' }}
                   animate={{ width: '100%' }}
-                  transition={{ duration: 1.5, ease: 'easeInOut' }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
                   className="h-full bg-gradient-to-r from-[#E87A14] via-amber-500 to-emerald-500"
                 />
               </div>

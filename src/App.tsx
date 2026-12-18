@@ -1,20 +1,42 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { AboutSection } from './components/AboutSection';
-import { SolutionsSection } from './components/SolutionsSection';
-import { ProductsCatalog } from './components/ProductsCatalog';
-import { InteractiveAssembly } from './components/InteractiveAssembly';
-import { VideoShowcase } from './components/VideoShowcase';
-import { ProjectsAndRenovation } from './components/ProjectsAndRenovation';
-import { TrustTestimonialsFaq } from './components/TrustTestimonialsFaq';
-import { QuoteAndContact } from './components/QuoteAndContact';
-import { Footer } from './components/Footer';
-import { QuoteModal } from './components/QuoteModal';
+
+const AboutSection = lazy(() =>
+  import('./components/AboutSection').then((m) => ({ default: m.AboutSection }))
+);
+const SolutionsSection = lazy(() =>
+  import('./components/SolutionsSection').then((m) => ({ default: m.SolutionsSection }))
+);
+const ProductsCatalog = lazy(() =>
+  import('./components/ProductsCatalog').then((m) => ({ default: m.ProductsCatalog }))
+);
+const InteractiveAssembly = lazy(() =>
+  import('./components/InteractiveAssembly').then((m) => ({ default: m.InteractiveAssembly }))
+);
+const VideoShowcase = lazy(() =>
+  import('./components/VideoShowcase').then((m) => ({ default: m.VideoShowcase }))
+);
+const ProjectsAndRenovation = lazy(() =>
+  import('./components/ProjectsAndRenovation').then((m) => ({ default: m.ProjectsAndRenovation }))
+);
+const TrustTestimonialsFaq = lazy(() =>
+  import('./components/TrustTestimonialsFaq').then((m) => ({ default: m.TrustTestimonialsFaq }))
+);
+const QuoteAndContact = lazy(() =>
+  import('./components/QuoteAndContact').then((m) => ({ default: m.QuoteAndContact }))
+);
+const Footer = lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer }))
+);
+const QuoteModal = lazy(() =>
+  import('./components/QuoteModal').then((m) => ({ default: m.QuoteModal }))
+);
 
 export function App() {
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [hasOpenedQuote, setHasOpenedQuote] = useState(false);
   const [quoteProduct, setQuoteProduct] = useState<string | undefined>(undefined);
   const [selectedHeroColor, setSelectedHeroColor] = useState({
     name: 'Terracotta Orange',
@@ -23,6 +45,7 @@ export function App() {
 
   const handleOpenQuote = (defaultProduct?: string) => {
     setQuoteProduct(defaultProduct);
+    setHasOpenedQuote(true);
     setQuoteOpen(true);
   };
 
@@ -36,24 +59,30 @@ export function App() {
           selectedHeroColor={selectedHeroColor}
           onSelectHeroColor={setSelectedHeroColor}
         />
-        <AboutSection />
-        <SolutionsSection onOpenQuote={handleOpenQuote} />
-        <ProductsCatalog onOpenQuote={handleOpenQuote} />
-        <InteractiveAssembly
-          selectedHeroColor={selectedHeroColor}
-          onOpenQuote={handleOpenQuote}
-        />
-        <VideoShowcase onOpenQuote={handleOpenQuote} />
-        <ProjectsAndRenovation />
-        <TrustTestimonialsFaq />
-        <QuoteAndContact />
+        <Suspense fallback={<div className="min-h-[320px]" />}>
+          <AboutSection />
+          <SolutionsSection onOpenQuote={handleOpenQuote} />
+          <ProductsCatalog onOpenQuote={handleOpenQuote} />
+          <InteractiveAssembly
+            selectedHeroColor={selectedHeroColor}
+            onOpenQuote={handleOpenQuote}
+          />
+          <VideoShowcase onOpenQuote={handleOpenQuote} />
+          <ProjectsAndRenovation />
+          <TrustTestimonialsFaq />
+          <QuoteAndContact />
+        </Suspense>
       </main>
-      <Footer />
-      <QuoteModal
-        isOpen={quoteOpen}
-        defaultProduct={quoteProduct}
-        onClose={() => setQuoteOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <Footer />
+        {hasOpenedQuote && (
+          <QuoteModal
+            isOpen={quoteOpen}
+            defaultProduct={quoteProduct}
+            onClose={() => setQuoteOpen(false)}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

@@ -99,31 +99,42 @@ function AnimatedCounter({ target, suffix }: { target: number; suffix: string })
 export function Hero({ onOpenQuote, selectedHeroColor, onSelectHeroColor }: HeroProps) {
   const [weatherMode, setWeatherMode] = useState<'monsoon' | 'solar'>('monsoon');
   const [autoPreview, setAutoPreview] = useState(true);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 40 });
+  const [preloadAll, setPreloadAll] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(sectionRef);
 
   const activeSwatch =
     HERO_SWATCHES.find((s) => s.name === selectedHeroColor.name) || HERO_SWATCHES[0];
 
+  // Defer mounting inactive color images until after first paint
   useEffect(() => {
-    if (!autoPreview) return;
+    const timer = setTimeout(() => setPreloadAll(true), 650);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!autoPreview || !isInView) return;
     const timer = setInterval(() => {
       const idx = HERO_SWATCHES.findIndex((s) => s.name === selectedHeroColor.name);
       const next = HERO_SWATCHES[(idx + 1) % HERO_SWATCHES.length];
       onSelectHeroColor({ name: next.name, hex: next.hex });
     }, 3600);
     return () => clearInterval(timer);
-  }, [autoPreview, selectedHeroColor.name, onSelectHeroColor]);
+  }, [autoPreview, isInView, selectedHeroColor.name, onSelectHeroColor]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!glowRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    setMousePos({
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
-    });
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    glowRef.current.style.background = `radial-gradient(620px circle at ${x}% ${y}%, rgba(232,122,20,0.07), transparent 65%)`;
   };
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
       onMouseMove={handleMouseMove}
       className="relative min-h-screen flex flex-col justify-between pt-32 sm:pt-36 pb-10 overflow-hidden bg-[#FAF7F2]"
@@ -133,15 +144,17 @@ export function Hero({ onOpenQuote, selectedHeroColor, onSelectHeroColor }: Hero
         <img
           src={COMPANY_INFO.heroImage}
           alt="Godavari Roofing Premium Color Coated Roofing"
+          decoding="async"
           className="w-full h-full object-cover object-center opacity-[0.11] scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/95 via-[#FAF7F2]/85 to-[#FAF7F2]" />
         <div className="absolute inset-0 blueprint-grid opacity-70" />
         {/* Subtle Warm Mouse-Tracking Highlight */}
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          ref={glowRef}
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(620px circle at ${mousePos.x}% ${mousePos.y}%, rgba(232,122,20,0.07), transparent 65%)`,
+            background: 'radial-gradient(620px circle at 50% 40%, rgba(232,122,20,0.07), transparent 65%)',
           }}
         />
       </div>
@@ -292,10 +305,8 @@ export function Hero({ onOpenQuote, selectedHeroColor, onSelectHeroColor }: Hero
               <div className="relative rounded-2xl bg-[#FAF7F2] border border-stone-200 p-2 sm:p-2.5 overflow-hidden">
                 <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-slate-900 select-none">
                   {/* Continuous Live Drone Motion & Weather Atmosphere */}
-                  <motion.div
-                    animate={{ scale: [1.02, 1.06, 1.02], x: ['0%', '-0.8%', '0%'] }}
-                    transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-                    className={`absolute inset-0 transition-[filter] duration-700 ${
+                  <div
+                    className={`absolute inset-0 animate-drone-drift transition-[filter] duration-700 ${
                       weatherMode === 'monsoon'
                         ? 'brightness-[0.88] contrast-[1.06] saturate-[0.94]'
                         : 'brightness-[1.04] saturate-[1.08]'
@@ -303,53 +314,43 @@ export function Hero({ onOpenQuote, selectedHeroColor, onSelectHeroColor }: Hero
                   >
                     {HERO_SWATCHES.map((swatch) => {
                       const isActive = swatch.name === activeSwatch.name;
+                      if (!preloadAll && !isActive) return null;
                       return (
                         <img
                           key={swatch.name}
                           src={swatch.image}
                           alt={`JSW ${swatch.name} Roof Finish`}
                           draggable={false}
+                          decoding="async"
+                          fetchPriority={isActive ? 'high' : 'low'}
                           className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
                             isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
                           }`}
                         />
                       );
                     })}
-                  </motion.div>
+                  </div>
 
-                  {/* Live Weather Simulation Effects */}
+                  {/* Live Weather Simulation Effects (GPU CSS Animations) */}
                   {weatherMode === 'monsoon' ? (
                     <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-                      {/* Overcast Monsoon Sky Gradient */}
                       <div className="absolute inset-0 bg-gradient-to-b from-slate-900/45 via-sky-900/10 to-transparent" />
                       {RAIN_STREAKS.map((drop, idx) => (
-                        <motion.div
+                        <div
                           key={idx}
-                          animate={{ y: ['-15%', '115%'], x: [0, -22], opacity: [0, 0.65, 0] }}
-                          transition={{
-                            duration: drop.duration,
-                            repeat: Infinity,
-                            delay: drop.delay,
-                            ease: 'linear',
+                          className="animate-rain-fall absolute top-0 w-[1.5px] h-11 bg-gradient-to-b from-transparent via-sky-100/80 to-transparent"
+                          style={{
+                            left: drop.left,
+                            animationDelay: `${drop.delay}s`,
+                            animationDuration: `${drop.duration}s`,
                           }}
-                          className="absolute top-0 w-[1.5px] h-11 bg-gradient-to-b from-transparent via-sky-100/80 to-transparent rotate-12"
-                          style={{ left: drop.left }}
                         />
                       ))}
                     </div>
                   ) : (
                     <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-                      {/* Warm Solar Sun Orb & Heat-Reflectance Shimmer */}
-                      <motion.div
-                        animate={{ scale: [1, 1.18, 1], opacity: [0.45, 0.75, 0.45] }}
-                        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-amber-400/35 blur-2xl"
-                      />
-                      <motion.div
-                        animate={{ x: ['-40%', '140%'] }}
-                        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute inset-y-0 w-28 bg-gradient-to-r from-transparent via-amber-200/20 to-transparent -skew-x-12"
-                      />
+                      <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-amber-400/35 blur-2xl animate-pulse" />
+                      <div className="animate-solar-sweep absolute inset-y-0 w-28 bg-gradient-to-r from-transparent via-amber-200/20 to-transparent" />
                     </div>
                   )}
 
@@ -408,6 +409,7 @@ export function Hero({ onOpenQuote, selectedHeroColor, onSelectHeroColor }: Hero
                       <button
                         key={swatch.name}
                         onClick={() => {
+                          setPreloadAll(true);
                           setAutoPreview(false);
                           onSelectHeroColor({ name: swatch.name, hex: swatch.hex });
                         }}

@@ -19,10 +19,12 @@ interface InteractiveAssemblyProps {
   onOpenQuote: (defaultProduct?: string) => void;
 }
 
-const STEP_DURATION = 3.5; // seconds per construction phase
-const CROSSFADE_DURATION = 0.85; // optical dissolve overlap between steps
+const STEP_DURATION = 3.5;
+const CROSSFADE_DURATION = 0.85;
 const TOTAL_STEPS = INSTALLATION_STEPS.length;
 const TOTAL_DURATION = STEP_DURATION * TOTAL_STEPS;
+
+const RAIN_DROPS = [12, 24, 38, 52, 66, 78, 90];
 
 function formatTime(seconds: number) {
   const s = Math.max(0, Math.floor(seconds));
@@ -35,16 +37,103 @@ export function InteractiveAssembly({
   selectedHeroColor,
   onOpenQuote,
 }: InteractiveAssemblyProps) {
-  const [playhead, setPlayhead] = useState(0);
+  const [activeStep, setActiveStep] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInViewRef = useRef(false);
   const playheadRef = useRef(0);
+  const activeStepRef = useRef(1);
+  const lastSecRef = useRef(-1);
   const lastFrameRef = useRef<number | null>(null);
   const playerRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
+  const frameImgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const scrubberFillRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const timecodeRef = useRef<HTMLSpanElement>(null);
   const scrubberRef = useRef<HTMLDivElement>(null);
   const isScrubbingRef = useRef(false);
+
+  const syncDomToPlayhead = useCallback((t: number) => {
+    const currentIdx = Math.min(TOTAL_STEPS - 1, Math.floor(t / STEP_DURATION));
+    const nextIdx = (currentIdx + 1) % TOTAL_STEPS;
+    const timeInStep = t - currentIdx * STEP_DURATION;
+    const fadeStart = STEP_DURATION - CROSSFADE_DURATION;
+    const rawBlend = timeInStep > fadeStart ? (timeInStep - fadeStart) / CROSSFADE_DURATION : 0;
+    const smoothBlend = rawBlend * rawBlend * (3 - 2 * rawBlend);
+
+    // Update stacked frames directly without React re-renders
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const img = frameImgRefs.current[i];
+      if (!img) continue;
+      if (i === nextIdx) {
+        img.style.opacity = String(smoothBlend);
+        img.style.zIndex = '2';
+      } else if (i === currentIdx) {
+        img.style.opacity = '1';
+        img.style.zIndex = '1';
+      } else {
+        img.style.opacity = '0';
+        img.style.zIndex = '0';
+      }
+    }
+
+    // Smooth continuous drone camera motion
+    if (cameraRef.current) {
+      const loopAngle = (t / TOTAL_DURATION) * Math.PI * 2;
+      const camScale = 1.05 + 0.032 * Math.sin(loopAngle);
+      const camPanX = 0.85 * Math.cos(loopAngle);
+      const camPanY = 0.45 * Math.sin(loopAngle);
+      cameraRef.current.style.transform = `scale(${camScale.toFixed(4)}) translate3d(${camPanX.toFixed(3)}%, ${camPanY.toFixed(3)}%, 0)`;
+    }
+
+    // Scrubber progress bars
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const bar = scrubberFillRefs.current[i];
+      if (!bar) continue;
+      if (i < currentIdx) bar.style.width = '100%';
+      else if (i === currentIdx) bar.style.width = `${(timeInStep / STEP_DURATION) * 100}%`;
+      else bar.style.width = '0%';
+    }
+
+    // Timecode string update only once per whole second
+    const wholeSec = Math.floor(t);
+    if (wholeSec !== lastSecRef.current && timecodeRef.current) {
+      lastSecRef.current = wholeSec;
+      timecodeRef.current.textContent = `${formatTime(t)} / ${formatTime(TOTAL_DURATION)}`;
+    }
+
+    // React state updates ONLY on step boundary (~once every 3.5s)
+    const stepNum = currentIdx + 1;
+    if (stepNum !== activeStepRef.current) {
+      activeStepRef.current = stepNum;
+      setActiveStep(stepNum);
+    }
+  }, []);
+
+  // Only tick RAF loop when visible on screen and playing
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInViewRef.current = entry.isIntersecting;
+        if (!entry.isIntersecting) {
+          lastFrameRef.current = null;
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    syncDomToPlayhead(playheadRef.current);
+  }, [syncDomToPlayhead]);
 
   useEffect(() => {
     if (!isPlaying) {
@@ -54,19 +143,19 @@ export function InteractiveAssembly({
 
     let rafId = 0;
     const tick = (now: number) => {
-      if (lastFrameRef.current !== null && !isScrubbingRef.current) {
+      if (isInViewRef.current && lastFrameRef.current !== null && !isScrubbingRef.current) {
         const dt = Math.min((now - lastFrameRef.current) / 1000, 0.1);
         const next = (playheadRef.current + dt * speed) % TOTAL_DURATION;
         playheadRef.current = next;
-        setPlayhead(next);
+        syncDomToPlayhead(next);
       }
-      lastFrameRef.current = now;
+      lastFrameRef.current = isInViewRef.current ? now : null;
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, speed]);
+  }, [isPlaying, speed, syncDomToPlayhead]);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -76,21 +165,27 @@ export function InteractiveAssembly({
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  const jumpToStep = useCallback((stepNumber: number) => {
-    const clamped = Math.max(1, Math.min(TOTAL_STEPS, stepNumber));
-    const targetTime = (clamped - 1) * STEP_DURATION;
-    playheadRef.current = targetTime;
-    setPlayhead(targetTime);
-  }, []);
+  const jumpToStep = useCallback(
+    (stepNumber: number) => {
+      const clamped = Math.max(1, Math.min(TOTAL_STEPS, stepNumber));
+      const targetTime = (clamped - 1) * STEP_DURATION;
+      playheadRef.current = targetTime;
+      syncDomToPlayhead(targetTime);
+    },
+    [syncDomToPlayhead]
+  );
 
-  const scrubToClientX = useCallback((clientX: number) => {
-    if (!scrubberRef.current) return;
-    const rect = scrubberRef.current.getBoundingClientRect();
-    const pct = Math.max(0, Math.min(0.998, (clientX - rect.left) / rect.width));
-    const targetTime = pct * TOTAL_DURATION;
-    playheadRef.current = targetTime;
-    setPlayhead(targetTime);
-  }, []);
+  const scrubToClientX = useCallback(
+    (clientX: number) => {
+      if (!scrubberRef.current) return;
+      const rect = scrubberRef.current.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(0.998, (clientX - rect.left) / rect.width));
+      const targetTime = pct * TOTAL_DURATION;
+      playheadRef.current = targetTime;
+      syncDomToPlayhead(targetTime);
+    },
+    [syncDomToPlayhead]
+  );
 
   const toggleFullscreen = async () => {
     if (!playerRef.current) return;
@@ -105,28 +200,19 @@ export function InteractiveAssembly({
     }
   };
 
-  const currentIdx = Math.min(TOTAL_STEPS - 1, Math.floor(playhead / STEP_DURATION));
-  const nextIdx = (currentIdx + 1) % TOTAL_STEPS;
-  const timeInStep = playhead - currentIdx * STEP_DURATION;
-  const fadeStart = STEP_DURATION - CROSSFADE_DURATION;
-  const rawBlend = timeInStep > fadeStart ? (timeInStep - fadeStart) / CROSSFADE_DURATION : 0;
-  const smoothBlend = rawBlend * rawBlend * (3 - 2 * rawBlend);
-
-  const activeStep = currentIdx + 1;
+  const currentIdx = activeStep - 1;
   const current = INSTALLATION_STEPS[currentIdx];
-
-  // Continuous periodic drone glide so the camera never jerks across steps or loops
-  const loopAngle = (playhead / TOTAL_DURATION) * Math.PI * 2;
-  const camScale = 1.05 + 0.032 * Math.sin(loopAngle);
-  const camPanX = 0.85 * Math.cos(loopAngle);
-  const camPanY = 0.45 * Math.sin(loopAngle);
 
   const cycleSpeed = () => {
     setSpeed((s) => (s === 1 ? 1.5 : s === 1.5 ? 2 : 1));
   };
 
   return (
-    <section id="assembly" className="relative py-14 sm:py-20 bg-[#FAF7F2] overflow-hidden">
+    <section
+      ref={sectionRef}
+      id="assembly"
+      className="relative py-14 sm:py-20 bg-[#FAF7F2] overflow-hidden"
+    >
       <div className="absolute inset-0 blueprint-grid opacity-60 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
@@ -261,66 +347,51 @@ export function InteractiveAssembly({
                 isFullscreen ? 'rounded-none' : 'rounded-2xl'
               }`}
             >
-              {/* Stacked Pre-decoded Stage Frames with Smooth Cross-Dissolve & Continuous Drone Glide */}
+              {/* Stacked Stage Frames with GPU Cross-Dissolve & Continuous Drone Glide */}
               <div
+                ref={cameraRef}
                 onClick={() => setIsPlaying((p) => !p)}
                 className="absolute inset-0 cursor-pointer will-change-transform"
-                style={{
-                  transform: `scale(${camScale.toFixed(4)}) translate3d(${camPanX.toFixed(3)}%, ${camPanY.toFixed(3)}%, 0)`,
-                }}
               >
-                {INSTALLATION_STEPS.map((step, idx) => {
-                  const isCurr = idx === currentIdx;
-                  const isNext = idx === nextIdx;
-                  const opacity = isCurr ? 1 : isNext ? smoothBlend : 0;
-                  const zIndex = isNext ? 2 : isCurr ? 1 : 0;
-
-                  return (
-                    <img
-                      key={step.step}
-                      src={step.image}
-                      alt={step.title}
-                      draggable={false}
-                      className="absolute inset-0 w-full h-full object-cover object-center"
-                      style={{ opacity, zIndex }}
-                    />
-                  );
-                })}
+                {INSTALLATION_STEPS.map((step, idx) => (
+                  <img
+                    key={step.step}
+                    ref={(el) => {
+                      frameImgRefs.current[idx] = el;
+                    }}
+                    src={step.image}
+                    alt={step.title}
+                    draggable={false}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                    style={{ opacity: idx === 0 ? 1 : 0, zIndex: idx === 0 ? 1 : 0 }}
+                  />
+                ))}
               </div>
 
-              {/* Phase-Specific Subtle Live Motion Effects */}
+              {/* Phase-Specific CSS Motion Effects */}
               {currentIdx === 0 && (
-                <motion.div
+                <div
                   aria-hidden="true"
-                  animate={{ y: ['22%', '52%', '22%'], opacity: [0.15, 0.55, 0.15] }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute left-[24%] right-[24%] top-0 h-[2px] z-10 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_rgba(239,68,68,0.8)]"
+                  className="animate-laser-scan pointer-events-none absolute left-[24%] right-[24%] top-0 h-[2px] z-10 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_12px_rgba(239,68,68,0.8)]"
                 />
               )}
 
               {currentIdx === 1 && (
-                <motion.div
+                <div
                   aria-hidden="true"
-                  animate={{ x: ['-30%', '130%'] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute inset-y-0 w-24 z-10 bg-gradient-to-r from-transparent via-sky-300/25 to-transparent -skew-x-12"
+                  className="animate-solar-sweep pointer-events-none absolute inset-y-0 w-24 z-10 bg-gradient-to-r from-transparent via-sky-300/25 to-transparent"
                 />
               )}
 
               {currentIdx === 6 && (
                 <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-                  {[12, 24, 38, 52, 66, 78, 90].map((leftPct, i) => (
-                    <motion.div
+                  {RAIN_DROPS.map((leftPct, i) => (
+                    <div
                       key={leftPct}
-                      animate={{ y: ['-15%', '110%'], x: [0, -18], opacity: [0, 0.45, 0] }}
-                      transition={{
-                        duration: 0.75,
-                        repeat: Infinity,
-                        delay: i * 0.11,
-                        ease: 'linear',
-                      }}
-                      className="absolute top-0 w-[1.5px] h-12 bg-gradient-to-b from-transparent via-sky-100/75 to-transparent rotate-12"
-                      style={{ left: `${leftPct}%` }}
+                      className="animate-rain-fall absolute top-0 w-[1.5px] h-12 bg-gradient-to-b from-transparent via-sky-100/75 to-transparent"
+                      style={{ left: `${leftPct}%`, animationDelay: `${i * 0.11}s` }}
                     />
                   ))}
                 </div>
@@ -387,24 +458,21 @@ export function InteractiveAssembly({
                   className="grid grid-cols-7 gap-1 sm:gap-1.5 py-1.5 cursor-pointer touch-none"
                   aria-label="Video timeline scrubber"
                 >
-                  {INSTALLATION_STEPS.map((s, idx) => {
-                    let fillPct = 0;
-                    if (idx < currentIdx) fillPct = 100;
-                    else if (idx === currentIdx) fillPct = (timeInStep / STEP_DURATION) * 100;
-
-                    return (
+                  {INSTALLATION_STEPS.map((s, idx) => (
+                    <div
+                      key={s.step}
+                      title={`Step ${s.step}: ${s.title}`}
+                      className="h-1.5 sm:h-2 rounded-full bg-white/25 overflow-hidden hover:scale-y-125 transition-transform"
+                    >
                       <div
-                        key={s.step}
-                        title={`Step ${s.step}: ${s.title}`}
-                        className="h-1.5 sm:h-2 rounded-full bg-white/25 overflow-hidden hover:scale-y-125 transition-transform"
-                      >
-                        <div
-                          className="h-full bg-gradient-to-r from-[#E87A14] to-amber-400"
-                          style={{ width: `${fillPct}%` }}
-                        />
-                      </div>
-                    );
-                  })}
+                        ref={(el) => {
+                          scrubberFillRefs.current[idx] = el;
+                        }}
+                        className="h-full bg-gradient-to-r from-[#E87A14] to-amber-400"
+                        style={{ width: '0%' }}
+                      />
+                    </div>
+                  ))}
                 </div>
 
                 {/* Video Transport Controls */}
@@ -431,8 +499,11 @@ export function InteractiveAssembly({
                       <RotateCcw className="w-3.5 h-3.5" />
                     </button>
 
-                    <span className="font-mono text-[11px] text-white/90 tabular-nums shrink-0">
-                      {formatTime(playhead)} / {formatTime(TOTAL_DURATION)}
+                    <span
+                      ref={timecodeRef}
+                      className="font-mono text-[11px] text-white/90 tabular-nums shrink-0"
+                    >
+                      00:00 / {formatTime(TOTAL_DURATION)}
                     </span>
 
                     <span className="hidden sm:inline-block text-xs font-medium text-white/85 truncate pl-1">
@@ -482,6 +553,8 @@ export function InteractiveAssembly({
                     <img
                       src={s.image}
                       alt={s.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <span
